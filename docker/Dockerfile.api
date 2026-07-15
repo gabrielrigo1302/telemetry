@@ -1,0 +1,16 @@
+FROM python:3.13-slim
+WORKDIR /app
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+
+# Copia os arquivos de dependência
+COPY pyproject.toml uv.lock* ./
+
+# Cria o venv e instala as dependências principais + as do grupo "api"
+RUN uv venv && uv sync --extra api
+
+# Copia o resto do código
+COPY src/ ./src/
+
+EXPOSE 8000
+CMD ["uv", "run", "uvicorn", "src.core.api.main:aplicacao", "--host", "0.0.0.0", "--port", "8000"]

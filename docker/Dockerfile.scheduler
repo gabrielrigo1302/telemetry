@@ -1,0 +1,12 @@
+FROM python:3.13-slim
+WORKDIR /app
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+COPY pyproject.toml uv.lock* ./
+
+# Instala as principais + o grupo scheduler (APScheduler)
+RUN uv venv && uv sync --extra scheduler
+
+COPY src/ ./src/
+
+CMD ["uv", "run", "python", "-m", "src.core.schedules.consumir_custos_foundry_schedule"]

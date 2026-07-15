@@ -1,0 +1,24 @@
+services:
+  api:
+    build: { context: ., dockerfile: docker/Dockerfile.api }
+    ports: ["8000:8000"]
+    environment:
+      - MONGODB_CONNECTION_STRING=${MONGODB_CONNECTION_STRING}
+      - MONGODB_DATABASE_NAME=${MONGODB_DATABASE_NAME}
+    deploy:
+      resources: { limits: { cpus: '0.5', memory: 512M } }
+
+  worker:
+    build: { context: ., dockerfile: docker/Dockerfile.worker }
+    environment:
+      - MONGODB_CONNECTION_STRING=${MONGODB_CONNECTION_STRING}
+      - MONGODB_DATABASE_NAME=${MONGODB_DATABASE_NAME}
+      - SERVICE_BUS_CONNECTION_STRING=${SERVICE_BUS_CONNECTION_STRING}
+      - SERVICE_BUS_QUEUE_NAME=${SERVICE_BUS_QUEUE_NAME}
+    deploy:
+      resources: { limits: { cpus: '1.0', memory: 1G } }
+
+  scheduler:
+    build: { context: ., dockerfile: docker/Dockerfile.scheduler }
+    deploy:
+      resources: { limits: { cpus: '0.5', memory: 512M } }
